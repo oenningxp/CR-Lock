@@ -21,27 +21,46 @@ browser.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
 });
 
 // ---- Atualização ----
-$("ver").textContent = "v" + browser.runtime.getManifest().version;
+const REPO = "oenningxp/CR-Lock";
+const LATEST_XPI = `https://github.com/${REPO}/releases/latest/download/CR-Lock.xpi`;
+const current = browser.runtime.getManifest().version;
+$("ver").textContent = "v" + current;
+
+function newer(a, b) {
+  const pa = a.split(".").map(Number), pb = b.split(".").map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] || 0) - (pb[i] || 0);
+    if (d) return d > 0;
+  }
+  return false;
+}
+
+let latestFound = null;
 
 $("update").addEventListener("click", async () => {
   const btn = $("update");
   const msg = $("updMsg");
+  if (latestFound) {
+    // Abre o .xpi: o Firefox mostra o aviso "Atualizar" da própria extensão.
+    browser.tabs.create({ url: LATEST_XPI });
+    window.close();
+    return;
+  }
   btn.disabled = true;
   msg.textContent = "Verificando…";
   try {
-    const r = await browser.runtime.requestUpdateCheck();
-    if (r.status === "update_available") {
-      msg.textContent = `Versão ${r.version} encontrada! Instalando…`;
-      // O background recarrega a extensão assim que o download terminar.
-    } else if (r.status === "throttled") {
-      msg.textContent = "Muitas verificações seguidas. Tente de novo em alguns minutos.";
-      btn.disabled = false;
+    const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { cache: "no-store" });
+    if (!r.ok) throw new Error("GitHub respondeu " + r.status);
+    const latest = (await r.json()).tag_name.replace(/^v/, "");
+    if (newer(latest, current)) {
+      latestFound = latest;
+      msg.textContent = `Versão ${latest} disponível!`;
+      btn.textContent = `Atualizar para ${latest}`;
     } else {
       msg.textContent = "Você já está na versão mais nova.";
-      btn.disabled = false;
     }
   } catch (e) {
     msg.textContent = "Não deu para verificar: " + e.message;
-    btn.disabled = false;
   }
+  btn.disabled = false;
 });

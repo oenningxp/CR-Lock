@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/banner.png" alt="CR-Lock" width="720"></p>
+
 # CR-Lock
 
 Extensão do Firefox que trava a Crunchyroll na maior resolução (ou na que você escolher no ícone), sem o player ficar caindo de qualidade.
