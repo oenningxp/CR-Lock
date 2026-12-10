@@ -1,0 +1,65 @@
+name: Assinar extensão (Mozilla)
+
+# Roda quando muda algo na pasta extension/ ou quando você clica em "Run workflow".
+on:
+  push:
+    branches: [main]
+    paths: ["extension/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  assinar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Ler versão do manifest
+        id: ver
+        run: echo "version=$(jq -r .version extension/manifest.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Essa versão já foi publicada?
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ steps.ver.outputs.version }}" >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::warning::A versão ${{ steps.ver.outputs.version }} já existe. Aumente o \"version\" no manifest.json para gerar uma nova."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Validar extensão
+        if: steps.check.outputs.skip == 'false'
+        run: npx -y web-ext lint --source-dir extension
+
+      - name: Assinar na Mozilla (unlisted)
+        if: steps.check.outputs.skip == 'false'
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          npx -y web-ext sign \
+            --source-dir extension \
+            --channel unlisted \
+            --artifacts-dir dist \
+            --approval-timeout 900000
+          ls -la dist
+
+      - name: Criar release com o .xpi assinado
+        if: steps.check.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          cp dist/*.xpi "CR-Lock-$V.xpi"
+          gh release create "v$V" "CR-Lock-$V.xpi" \
+            --title "CR-Lock $V" \
+            --notes "Versão assinada pela Mozilla. Baixe o .xpi e abra no Firefox para instalar/atualizar."

@@ -1,0 +1,38 @@
+{
+  "manifest_version": 2,
+  "name": "CR-Lock",
+  "version": "1.0.0",
+  "description": "Trava a Crunchyroll na maior resolução (ou na que você escolher), sem ficar caindo de qualidade.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "cr-lock@oenningxp",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "permissions": [
+    "webRequest",
+    "webRequestBlocking",
+    "storage",
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": [
+      "filter.js",
+      "background.js"
+    ]
+  },
+  "browser_action": {
+    "default_title": "CR-Lock",
+    "default_popup": "popup.html",
+    "default_icon": "icons/icon.svg"
+  },
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  }
+}
