@@ -26,6 +26,10 @@ Ela intercepta o manifesto do vídeo (DASH `.mpd` / HLS `.m3u8`) e deixa só a m
 Se der push sem mudar a versão, o Action só avisa e não assina (a Mozilla não aceita versão repetida).
 Para rodar na mão: aba **Actions → Assinar extensão → Run workflow**.
 
+## Download (sempre a versão mais recente)
+
+https://github.com/oenningxp/CR-Lock/releases/latest/download/CR-Lock.xpi
+
 ## Atualização automática
 
 O Firefox procura versão nova sozinho (mais ou menos uma vez por dia) em

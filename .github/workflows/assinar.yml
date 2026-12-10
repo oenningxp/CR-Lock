@@ -38,7 +38,7 @@ jobs:
 
       - name: Validar extensão
         if: steps.check.outputs.skip == 'false'
-        run: npx -y web-ext lint --source-dir extension
+        run: npx -y web-ext lint --self-hosted --source-dir extension
 
       - name: Assinar na Mozilla (unlisted)
         if: steps.check.outputs.skip == 'false'
@@ -60,11 +60,12 @@ jobs:
         run: |
           V="${{ steps.ver.outputs.version }}"
           cp dist/*.xpi "CR-Lock-$V.xpi"
+          cp dist/*.xpi "CR-Lock.xpi"   # nome fixo: link "sempre a mais recente"
           ID=$(jq -r .browser_specific_settings.gecko.id extension/manifest.json)
           LINK="https://github.com/${{ github.repository }}/releases/download/v$V/CR-Lock-$V.xpi"
           jq -n --arg id "$ID" --arg v "$V" --arg link "$LINK" \
             '{addons: {($id): {updates: [{version: $v, update_link: $link}]}}}' > updates.json
           cat updates.json
-          gh release create "v$V" "CR-Lock-$V.xpi" updates.json --latest \
+          gh release create "v$V" "CR-Lock-$V.xpi" CR-Lock.xpi updates.json --latest \
             --title "CR-Lock $V" \
             --notes "Versão assinada pela Mozilla. Baixe o .xpi e abra no Firefox para instalar/atualizar."
