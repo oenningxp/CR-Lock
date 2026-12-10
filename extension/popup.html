@@ -10,6 +10,10 @@
   select { background: #23252b; color: #fff; border: 1px solid #444; border-radius: 4px; padding: 4px; }
   #status { font-size: 12px; color: #aaa; }
   #status b { color: #F47521; }
+  #update { background: #F47521; color: #000; font-weight: 700; border: 0; border-radius: 4px; padding: 8px; cursor: pointer; }
+  #update:disabled { opacity: .6; cursor: default; }
+  #updMsg { font-size: 12px; color: #aaa; min-height: 1em; }
+  footer { font-size: 11px; color: #666; text-align: right; }
   small { color: #888; font-size: 11px; line-height: 1.4; }
 </style>
 </head>
@@ -27,6 +31,9 @@
     </label>
     <div id="status">Nenhum vídeo nesta aba ainda.</div>
     <small>Depois de mudar algo, recarregue o episódio (F5).</small>
+    <button id="update">Verificar atualização</button>
+    <div id="updMsg"></div>
+    <footer id="ver"></footer>
   </main>
   <script src="popup.js"></script>
 </body>

@@ -81,3 +81,9 @@ browser.tabs.onRemoved.addListener((id) => delete lastByTab[id]);
 browser.runtime.onMessage.addListener((msg, sender) => {
   if (msg && msg.type === "lastHeight") return Promise.resolve(lastByTab[msg.tabId] || 0);
 });
+
+// Quando o Firefox baixar uma versão nova, aplica na hora (sem esperar reiniciar o navegador).
+browser.runtime.onUpdateAvailable.addListener((details) => {
+  console.log("[CR-Lock] atualizando para", details.version);
+  browser.runtime.reload();
+});

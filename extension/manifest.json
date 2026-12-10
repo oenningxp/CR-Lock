@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "CR-Lock",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Trava a Crunchyroll na maior resolução (ou na que você escolher), sem ficar caindo de qualidade.",
   "browser_specific_settings": {
     "gecko": {
@@ -11,7 +11,8 @@
         "required": [
           "none"
         ]
-      }
+      },
+      "update_url": "https://github.com/oenningxp/CR-Lock/releases/latest/download/updates.json"
     }
   },
   "permissions": [

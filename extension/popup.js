@@ -19,3 +19,29 @@ browser.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
     $("status").replaceChildren("Travado em ", b, " nesta aba.");
   });
 });
+
+// ---- Atualização ----
+$("ver").textContent = "v" + browser.runtime.getManifest().version;
+
+$("update").addEventListener("click", async () => {
+  const btn = $("update");
+  const msg = $("updMsg");
+  btn.disabled = true;
+  msg.textContent = "Verificando…";
+  try {
+    const r = await browser.runtime.requestUpdateCheck();
+    if (r.status === "update_available") {
+      msg.textContent = `Versão ${r.version} encontrada! Instalando…`;
+      // O background recarrega a extensão assim que o download terminar.
+    } else if (r.status === "throttled") {
+      msg.textContent = "Muitas verificações seguidas. Tente de novo em alguns minutos.";
+      btn.disabled = false;
+    } else {
+      msg.textContent = "Você já está na versão mais nova.";
+      btn.disabled = false;
+    }
+  } catch (e) {
+    msg.textContent = "Não deu para verificar: " + e.message;
+    btn.disabled = false;
+  }
+});

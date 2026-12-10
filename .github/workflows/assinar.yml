@@ -14,9 +14,9 @@ jobs:
   assinar:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
 
@@ -60,6 +60,11 @@ jobs:
         run: |
           V="${{ steps.ver.outputs.version }}"
           cp dist/*.xpi "CR-Lock-$V.xpi"
-          gh release create "v$V" "CR-Lock-$V.xpi" \
+          ID=$(jq -r .browser_specific_settings.gecko.id extension/manifest.json)
+          LINK="https://github.com/${{ github.repository }}/releases/download/v$V/CR-Lock-$V.xpi"
+          jq -n --arg id "$ID" --arg v "$V" --arg link "$LINK" \
+            '{addons: {($id): {updates: [{version: $v, update_link: $link}]}}}' > updates.json
+          cat updates.json
+          gh release create "v$V" "CR-Lock-$V.xpi" updates.json --latest \
             --title "CR-Lock $V" \
             --notes "Versão assinada pela Mozilla. Baixe o .xpi e abra no Firefox para instalar/atualizar."

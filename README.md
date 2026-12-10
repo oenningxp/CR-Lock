@@ -26,6 +26,14 @@ Ela intercepta o manifesto do vídeo (DASH `.mpd` / HLS `.m3u8`) e deixa só a m
 Se der push sem mudar a versão, o Action só avisa e não assina (a Mozilla não aceita versão repetida).
 Para rodar na mão: aba **Actions → Assinar extensão → Run workflow**.
 
+## Atualização automática
+
+O Firefox procura versão nova sozinho (mais ou menos uma vez por dia) em
+`releases/latest/download/updates.json`. No ícone da extensão também tem o botão
+**Verificar atualização**, que busca na hora e já aplica.
+
+Por isso o repositório precisa continuar **público**.
+
 ## Debug
 
 F12 na página do episódio → Console → linhas que começam com `[CR-Lock]`.
